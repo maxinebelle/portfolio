@@ -1,0 +1,310 @@
+/* The page remains readable without script or scroll timeline support. */
+main,
+footer {
+  overflow: clip;
+}
+.stack {
+  scroll-behavior: smooth;
+}
+.slide,
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.phone .frame .slide,
+.personal .frame .slide {
+  width: 55%;
+  margin: auto;
+}
+.phone .frame {
+  background: #cddbd5;
+}
+.gallery img {
+  animation: none;
+}
+.frame .slide {
+  pointer-events: none;
+}
+.full {
+  height: min(78dvh, calc(100dvh - 158px));
+}
+.gallery dialog {
+  padding: 1vw 3vw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .case {
+    animation: none;
+  }
+  .case h1 {
+    animation: uncover 0.84s var(--ease) backwards;
+  }
+  .case > p,
+  .case > .action {
+    animation: rise 0.65s 0.3s backwards;
+  }
+  .case::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #181818;
+    pointer-events: none;
+    z-index: 12;
+    animation: curtain 0.62s var(--ease) forwards;
+  }
+  @keyframes curtain {
+    from {
+      clip-path: inset(0);
+    }
+    to {
+      clip-path: inset(0 0 100%);
+    }
+  }
+  @keyframes uncover {
+    from {
+      clip-path: inset(100% 0 0);
+      transform: translateY(6%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .logo {
+    animation: monogram 0.72s var(--ease) both;
+  }
+  @keyframes monogram {
+    from {
+      letter-spacing: 0.2em;
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  .border::before,
+  .border::after {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    border: 1px solid #aaa;
+    animation: trace 1.35s var(--ease) both;
+  }
+  .border::after {
+    rotate: 180deg;
+  }
+  @keyframes trace {
+    from {
+      clip-path: polygon(0 0, 0 0, 0 0);
+    }
+    to {
+      clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+  }
+  .border {
+    border-color: transparent;
+  }
+  .hero b {
+    animation-name: letter;
+    animation-duration: 0.95s;
+  }
+  @keyframes letter {
+    from {
+      opacity: 0;
+      clip-path: inset(0 0 105%);
+      transform: translateY(52%) rotate(6deg);
+    }
+    to {
+      clip-path: inset(-16%);
+    }
+  }
+  .hero i {
+    animation: pen 0.85s 0.76s var(--ease) backwards;
+  }
+  @keyframes pen {
+    from {
+      clip-path: inset(-30% 105% -35% -10%);
+    }
+    to {
+      clip-path: inset(-30% -10% -35% -10%);
+    }
+  }
+  .portrait {
+    animation: portrait-in 1.32s 0.13s var(--ease) backwards;
+  }
+  @keyframes portrait-in {
+    from {
+      clip-path: inset(48% 48%);
+      transform: scale(1.16);
+    }
+    45% {
+      clip-path: inset(0 28%);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  .border small,
+  .lede,
+  .cta,
+  .scroll,
+  header > nav {
+    animation: rise 0.68s 0.84s backwards;
+  }
+  body:has(#work:target) .hero * {
+    animation: none;
+  }
+  .strip > div {
+    animation-duration: 32s;
+  }
+  .slide {
+    transition:
+      transform 0.76s var(--ease),
+      opacity 0.48s;
+  }
+  .gallery .slide img {
+    transition: scale 0.72s var(--ease);
+  }
+  .frame:hover .slide[aria-hidden="false"] img {
+    scale: 1.035;
+  }
+  .frame:after,
+  .controls button,
+  .thumbs button,
+  .mobile button,
+  .action {
+    transition:
+      transform 0.38s var(--ease),
+      background 0.3s,
+      color 0.3s;
+  }
+  .frame:hover:after {
+    transform: rotate(45deg) scale(1.12);
+  }
+  .thumbs button:hover,
+  .thumbs button:focus-visible {
+    transform: translateY(-8px) rotate(-2deg);
+  }
+  .controls button:hover,
+  .mobile button:hover,
+  .action:hover {
+    transform: translateY(-3px);
+  }
+  .controls button:active,
+  .action:active {
+    transform: scale(0.94);
+  }
+  article {
+    transition:
+      flex-basis 0.78s var(--ease),
+      flex-grow 0.78s var(--ease),
+      background-position 0.8s var(--ease);
+    position: relative;
+  }
+  article > div {
+    position: relative;
+  }
+  article > button {
+    transition:
+      background 0.3s,
+      width 0.6s;
+  }
+  article[data-active="true"] > div {
+    animation: panel 0.74s 0.08s var(--ease) backwards;
+  }
+  article[data-active="true"] h3,
+  article[data-active="true"] p,
+  article[data-active="true"] a {
+    animation: rise 0.55s 0.22s backwards;
+  }
+  article[data-active="true"] p {
+    animation-delay: 0.29s;
+  }
+  article[data-active="true"] a {
+    animation-delay: 0.35s;
+  }
+  @keyframes panel {
+    from {
+      clip-path: inset(0 100% 0 0);
+      transform: translateX(7%);
+    }
+    to {
+      clip-path: inset(-10%);
+    }
+  }
+  header dialog[open] {
+    animation: uncover 0.48s var(--ease);
+  }
+  header dialog[open] a {
+    animation: rise 0.45s 0.14s backwards;
+  }
+  header dialog[open] a:nth-child(even) {
+    animation-delay: 0.22s;
+  }
+  .gallery dialog {
+    transition:
+      display 0.55s allow-discrete,
+      overlay 0.55s allow-discrete,
+      background-color 0.5s;
+  }
+  .gallery dialog::backdrop {
+    transition:
+      opacity 0.5s,
+      display 0.55s allow-discrete,
+      overlay 0.55s allow-discrete;
+  }
+  .gallery dialog .viewport {
+    transition:
+      transform 0.56s var(--ease),
+      opacity 0.52s;
+  }
+  .gallery dialog button,
+  .gallery dialog .controls {
+    transition: opacity 0.34s;
+  }
+  .gallery dialog:not([open]) {
+    background-color: transparent;
+    pointer-events: none;
+  }
+  .gallery dialog:not([open])::backdrop,
+  .gallery dialog:not([open]) button,
+  .gallery dialog:not([open]) .controls {
+    opacity: 0;
+  }
+  .gallery dialog:not([open]) .viewport {
+    transform: translate(var(--x), var(--y)) scale(var(--ratio));
+    opacity: 0;
+  }
+  @starting-style {
+    .gallery dialog[open] {
+      background-color: transparent;
+    }
+    .gallery dialog[open]::backdrop,
+    .gallery dialog[open] button,
+    .gallery dialog[open] .controls {
+      opacity: 0;
+    }
+  }
+  .gallery:has(dialog[open]) .frame .slide[aria-hidden="false"] {
+    opacity: 0 !important;
+    transition: opacity 0.12s;
+  }
+  footer .line a {
+    transition: transform 0.36s;
+  }
+  footer .line a:hover {
+    transform: translateX(6px);
+  }
+  @media (max-width: 760px) {
+    .stack article {
+      transition:
+        scale 0.52s var(--ease),
+        opacity 0.52s;
+    }
+    .stack article[data-active="false"] {
+      scale: 0.96;
+      opacity: 0.76;
+    }
+    .stack article[data-active="true"] > div {
+      animation: none;
+    }
+  }
+}

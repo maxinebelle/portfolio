@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" fill="#b0872c">
+  <defs>
+    <path id="wing" fill-rule="evenodd" d="M98 1 94 15 60 22 46 124H98Z
+    M90 19 94 18V28L90 29Z M81 21 86 20V30L81 31Z M72 23 77 22V32L72 33Z M64 25 69 24 68 34 63 35Z
+    M89 34 94 33V44L89 45Z M80 36 85 35V46L79 47Z M71 38 76 37 75 48 70 49Z M62 40 67 39 66 50 61 51Z
+    M88 50 94 49V61L88 62Z M78 52 84 51 83 63 77 64Z M68 54 74 53 73 65 67 66Z M59 56 65 55 64 67 58 68Z
+    M87 68 94 67V81H87Z M76 69 83 68 82 82H75Z M66 70 72 69 71 83H64Z M57 71 62 70 61 84H55Z
+    M87 88H94V104H86Z M74 88H81L80 104H73Z M63 89H70L69 104H61Z M54 90H59L57 104H52Z
+    M86 110H94V120H86Z M73 110H80V120H72Z M61 110H68L67 120H60Z M51 110H56L55 120H50Z"/>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(200 0) scale(-1 1)"/>
+  <g text-anchor="middle" font-family="Arial,sans-serif" font-weight="700">
+    <text x="100" y="154" font-size="25" textLength="196" lengthAdjust="spacingAndGlyphs">ONLINE<tspan font-weight="400">HOTEL</tspan></text>
+    <text x="102" y="176" font-size="15" letter-spacing="4.4">BOOKING</text>
+  </g>
+  <path d="M4 170 38 167 42 170 38 173ZM196 170 162 167 158 170 162 173Z"/>
+</svg>

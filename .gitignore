@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+# Retired artwork kept only in the local working copy
+public/snow-hamster.webp
+public/studio.webp
+.env*
+*.tsbuildinfo
+.vercel/
+.local/
+next-env.d.ts

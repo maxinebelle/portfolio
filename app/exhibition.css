@@ -1,0 +1,427 @@
+/* The covers are illustrations and supplied interface designs. */
+.stack article {
+  position: relative;
+  isolation: isolate;
+}
+.stack .safetrack {
+  background: #242424;
+}
+.stack .queuefree {
+  background: #203d36;
+}
+.stack .design {
+  background: #423832;
+}
+.stack .hotel {
+  background: #383532;
+}
+.art {
+  position: absolute;
+  right: -5%;
+  top: 1%;
+  height: 69%;
+  width: min(38vw, 480px);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.12;
+  transform: translateX(40%) rotate(14deg) scale(0.68);
+}
+[data-active="true"] .art {
+  opacity: 1;
+  transform: none;
+}
+.art img,
+.art svg {
+  position: absolute;
+  right: 0;
+  top: 4%;
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+.art svg {
+  color: #e6e4df;
+}
+.art span {
+  display: block;
+  text-align: center;
+  font: italic 340px/0.95 var(--serif);
+  color: #d6cfc3;
+}
+.art img {
+  transform: translateX(20%);
+  filter: drop-shadow(0 12px 9px #0003);
+}
+.art img:first-child {
+  transform: translateX(-20%) rotate(-13deg) scale(0.8);
+}
+.art img:nth-child(2) {
+  transform: translateX(20%) rotate(12deg) scale(0.83);
+}
+.art img:last-child {
+  transform: rotate(-3deg);
+}
+.design .art img {
+  height: 66%;
+  width: 75%;
+  top: 20%;
+  right: 10%;
+}
+.design .art img:first-child {
+  top: 0;
+}
+.design .art img:nth-child(2) {
+  top: 36%;
+}
+article > div {
+  width: 41vw;
+  padding: 3vw;
+}
+article > button {
+  background: #0002;
+}
+article h3 {
+  font-size: 4.3vw;
+}
+article p {
+  font-size: clamp(15px, 1.14vw, 19px);
+}
+#work h2 {
+  position: relative;
+  z-index: 1;
+}
+.toolkit {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.3vw;
+  align-items: start;
+}
+.toolkit details {
+  border: 1px solid #777;
+  background: var(--paper);
+  position: relative;
+}
+.toolkit summary {
+  min-height: clamp(160px, 14vw, 255px);
+  flex-direction: column;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 1.5vw;
+  font-size: clamp(23px, 2.2vw, 42px);
+}
+.toolkit summary:after {
+  position: absolute;
+  top: 1vw;
+  right: 1.5vw;
+}
+.toolkit details p {
+  margin: 0;
+  padding: 0 1.5vw 2vw;
+  font-size: 15px;
+}
+.toolkit details[open] {
+  background: #202020;
+  color: white;
+}
+.personal .frame {
+  background: transparent;
+}
+.personal .frame .slide {
+  width: 48%;
+  opacity: 1 !important;
+  overflow: visible;
+}
+.personal .frame img {
+  object-fit: cover;
+  border: 4px solid var(--paper);
+}
+.personal .frame .slide[aria-hidden="true"] img {
+  filter: grayscale(0.85);
+}
+.mosaic .frame {
+  background: #e1dfdb;
+  perspective: 1200px;
+}
+.mosaic .frame .slide {
+  inset: 6%;
+}
+.mosaic .thumbs {
+  gap: 15px;
+}
+.mosaic .thumbs button:nth-child(3n + 1) {
+  rotate: -5deg;
+}
+.mosaic .thumbs button:nth-child(3n) {
+  rotate: 5deg;
+}
+.mosaic .thumbs button[aria-pressed="true"] {
+  rotate: 0deg;
+  z-index: 1;
+}
+.layoutToggle {
+  border-block: 1px solid #888;
+  text-align: left;
+  display: block;
+  width: 100%;
+  margin: 0 0 28px;
+  font: italic 25px var(--serif);
+}
+.book {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  perspective: 1700px;
+  background: #d9d6d1;
+  padding: 6vw 4vw;
+}
+.book button {
+  background: linear-gradient(90deg, #fff 92%, #eeecea);
+  box-shadow: 0 12px 22px #29262424;
+  padding: 2vw;
+  transform-origin: right center;
+  text-align: left;
+  cursor: zoom-in;
+  backface-visibility: hidden;
+}
+.book button + button {
+  background: linear-gradient(90deg, #dbdad7, #fff 9%);
+  transform-origin: left center;
+  text-align: right;
+}
+.book img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2vw 0;
+}
+.phone .frame {
+  background: #dcdedb;
+}
+.phone .frame .slide[aria-hidden="true"] {
+  filter: grayscale(1);
+}
+@media (min-width: 1050px) {
+  .stack article {
+    min-height: clamp(500px, 39vw, 760px);
+  }
+  .art {
+    width: 45%;
+    height: 64%;
+    right: 0;
+    top: 6%;
+  }
+  article > div {
+    width: 33vw;
+    padding: 2.3vw;
+  }
+}
+@media (max-width: 1049px) {
+  .stack article {
+    min-height: 535px;
+  }
+  .art {
+    width: 60%;
+    height: 44%;
+    top: 0;
+    right: 0;
+  }
+  .art span {
+    font-size: 220px;
+  }
+  article > div {
+    width: 52vw;
+  }
+  article h3 {
+    margin-top: 14px;
+  }
+  .toolkit {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .toolkit summary {
+    padding: 20px;
+  }
+  .toolkit details p {
+    padding: 0 20px 20px;
+  }
+}
+@media (max-width: 760px) {
+  .stack article {
+    min-height: 520px;
+  }
+  article h3 {
+    font-size: clamp(30px, 8vw, 45px);
+  }
+  .art {
+    height: 38%;
+    width: 80%;
+    right: 10%;
+    top: 4%;
+  }
+  .art span {
+    font-size: 175px;
+  }
+  .design .art {
+    top: 0;
+  }
+  .toolkit {
+    gap: 9px;
+  }
+  .toolkit summary {
+    padding: 12px;
+    font-size: clamp(18px, 4.8vw, 26px);
+    min-height: 140px;
+    overflow-wrap: anywhere;
+  }
+  .toolkit details p {
+    padding: 0 12px 12px;
+    font-size: 14px;
+  }
+  .toolkit summary:after {
+    top: 10px;
+    right: 12px;
+  }
+  .personal .frame {
+    height: 75vw;
+  }
+  .personal .frame .slide {
+    width: 58%;
+  }
+  .book {
+    padding: 7vw 2vw;
+  }
+  .book small {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+}
+@media (max-width: 420px) {
+  .art {
+    height: 33%;
+  }
+  .stack article {
+    min-height: 555px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-active="true"] .art img {
+    animation: deal 0.94s var(--ease) backwards;
+  }
+  [data-active="true"] .art img:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  [data-active="true"] .art img:last-child {
+    animation-delay: 0.17s;
+  }
+  @keyframes deal {
+    from {
+      translate: 60% 28%;
+      rotate: 20deg;
+      opacity: 0;
+    }
+  }
+  .art svg circle:last-child {
+    transform-origin: center;
+    animation: orbit 3.8s var(--ease) both;
+  }
+  @keyframes orbit {
+    from {
+      rotate: -320deg;
+    }
+  }
+  .stack article:hover .art {
+    scale: 1.04;
+  }
+  .art {
+    transition:
+      opacity 0.48s,
+      transform 0.92s var(--ease),
+      scale 0.6s var(--ease);
+  }
+  .toolkit details {
+    transition:
+      rotate 0.45s var(--ease),
+      background 0.44s,
+      color 0.44s,
+      scale 0.45s;
+  }
+  .toolkit details:nth-child(3n + 1) {
+    rotate: -2deg;
+  }
+  .toolkit details:nth-child(3n + 2) {
+    rotate: 2deg;
+  }
+  .toolkit details:is(:hover, :focus-within, [open]) {
+    rotate: 0deg;
+    scale: 1.045;
+    z-index: 1;
+  }
+  .toolkit summary:after {
+    transition: rotate 0.4s;
+  }
+  .toolkit summary:hover:after {
+    rotate: 90deg;
+  }
+  .mosaic .thumbs button {
+    transition:
+      rotate 0.4s,
+      transform 0.5s var(--ease);
+  }
+  .mosaic .thumbs button:hover {
+    rotate: 0deg;
+    transform: translateY(-8%) scale(1.07);
+    z-index: 2;
+  }
+  .mosaic .frame .slide[aria-hidden="false"] img {
+    animation: settle 0.74s var(--ease);
+  }
+  @keyframes settle {
+    from {
+      transform: perspective(900px) rotateY(-26deg) rotateZ(4deg) scale(0.82);
+    }
+  }
+  .book button {
+    animation: unfold 0.95s var(--ease) backwards;
+    transition: transform 0.5s;
+  }
+  .book button + button {
+    animation-name: unfoldRight;
+  }
+  .book button:hover {
+    transform: rotateY(5deg);
+  }
+  .book button + button:hover {
+    transform: rotateY(-5deg);
+  }
+  @keyframes unfold {
+    from {
+      transform: rotateY(80deg);
+    }
+  }
+  @keyframes unfoldRight {
+    from {
+      transform: rotateY(-110deg);
+    }
+  }
+  .personal .frame img {
+    transition:
+      filter 0.65s,
+      scale 0.65s;
+  }
+  @supports (animation-timeline: view()) {
+    #work h2 {
+      animation: indexShift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 50%;
+    }
+    @keyframes indexShift {
+      from {
+        translate: 10%;
+      }
+      to {
+        translate: 0;
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+/* The opening is transparent inside the torn edge. Hash links bypass it. */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  body:not(:has(:target)) .opening:not([hidden]) {
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    display: block;
+    overflow: hidden;
+    color: #4a3222;
+    animation: releaseCover 0.15s 8s forwards;
+  }
+  body:not(:has(:target)) .opening:not([hidden]):has(.ready) {
+    animation: none;
+  }
+  body:not(:has(:target)) .opening:not([hidden]):has(.ready) + .hero .border {
+    will-change: transform, filter;
+  }
+  body:not(:has(:target)) .opening:not([hidden]):has(.unveil) + .hero .border {
+    transition:
+      transform 1.8s cubic-bezier(0.43, 0, 0.29, 1),
+      filter 1.62s ease-in-out;
+  }
+  body:not(:has(:target))
+    .opening:not([hidden]):has(.ready):not(:has(.unveil))
+    + .hero
+    .border {
+    transform: translateY(-3%) scale(0.72);
+    filter: blur(2.6px);
+  }
+  @media (max-width: 760px) {
+    body:not(:has(:target))
+      .opening:not([hidden]):has(.ready):not(:has(.unveil))
+      + .hero
+      .border {
+      transform: translateY(13%) scale(0.77);
+      filter: blur(1.9px);
+    }
+  }
+  .opening a {
+    position: absolute;
+    left: 50%;
+    translate: -50%;
+    bottom: max(4%, env(safe-area-inset-bottom));
+    padding: 12px;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+  .scene,
+  .scene canvas,
+  .scene::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .scene:not(:has(.ready)) {
+    background: #f8eeda;
+  }
+  .scene::after {
+    content: "";
+    background:
+      radial-gradient(ellipse, transparent 25%, #c095590f 68%, #73422322),
+      url("../public/paper-grain.svg");
+    outline: 1px solid #835e3136;
+    outline-offset: clamp(-32px, -2vw, -10px);
+    pointer-events: none;
+  }
+  .scene:has(.unveil)::after,
+  .scene:has(.unveil) + a {
+    animation: releaseCover 0.7s ease-in-out forwards;
+  }
+  .scene canvas.unveil {
+    animation: releaseCover 0.6s 1.08s ease-out forwards;
+  }
+  @keyframes releaseCover {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+}
