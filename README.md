@@ -1,28 +1,44 @@
-# Marie Belle D. Lariba · Portfolio
+<h1 align="center">Marie Belle D. Lariba</h1>
 
-[Visit the portfolio](https://maxinebelle.github.io/portfolio/) · [Skip the intro](https://maxinebelle.github.io/portfolio/#top) · [GitHub profile](https://github.com/maxinebelle) · [Résumé](https://maxinebelle.github.io/portfolio/resume.pdf)
+<p align="center"><strong>Fourth-year Information Technology student · Cebu, Philippines</strong></p>
 
-[![Marie Belle’s portfolio cover](public/cover.jpg)](https://maxinebelle.github.io/portfolio/)
+<p align="center">
+  I built a portfolio you can browse like a bookshelf. Choose a book to explore a project, flip through my Figma designs or press the shutter to see my photo journal.
+</p>
 
-I’m a fourth-year IT student in Cebu. I built this portfolio around a bookshelf, a photo journal and a collection of interface studies. Each book opens a project with its own shareable page.
+<h3 align="center"><a href="https://maxinebelle-portfolio.vercel.app/">Open the interactive portfolio ↗</a></h3>
 
-| Project | What you’ll find |
-| --- | --- |
-| [SafeTrack](https://maxinebelle.github.io/portfolio/safetrack/) | My role in a smartwatch and mobile child safety capstone, including location tracking and alert testing. |
-| [QueueFree](https://maxinebelle.github.io/portfolio/queuefree/) | A walkthrough of digital tickets and campus office queues, built with React and Firebase. |
-| [Hotel Booking System](https://maxinebelle.github.io/portfolio/hotel/) | A PHP and Laravel coursework project. |
-| [RoomAR](https://maxinebelle.github.io/portfolio/design/) | Six Figma screens exploring a furniture catalog, room scanning and custom finishes. |
+<p align="center">
+  <a href="https://maxinebelle-portfolio.vercel.app/#top">Skip the intro</a>　 ·　 <a href="https://maxinebelle-portfolio.vercel.app/#work">Projects</a>　 ·　 <a href="https://maxinebelle-portfolio.vercel.app/#honors">Honors</a>　 ·　 <a href="https://maxinebelle-portfolio.vercel.app/resume.pdf">Résumé</a>　 ·　 <a href="https://github.com/maxinebelle">GitHub profile</a>
+</p>
 
-## How it works
+<a href="https://maxinebelle-portfolio.vercel.app/#work"><picture><source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/maxinebelle/maxinebelle/main/previews/library-still.webp"><img width="100%" src="https://raw.githubusercontent.com/maxinebelle/maxinebelle/main/previews/library.webp" alt="Open my interactive bookshelf featuring SafeTrack, QueueFree, Hotel Booking System and RoomAR"></picture></a>
 
-Next.js statically generates the five pages. React and TypeScript handle the interactive galleries, dialogs and keyboard controls. CSS animates the portrait shutters and book covers. A canvas draws the opening sequence. Visitors can skip it, open a section directly or use their system’s reduced motion setting.
+## Projects
+
+**[SafeTrack](https://maxinebelle-portfolio.vercel.app/safetrack/)** · Team capstone<br>
+Our prototype connects a child’s smartwatch to a guardian’s phone. I worked on device pairing, tracking and notifications. I tested whether entering or leaving a safe zone triggered an alert.
+
+**[QueueFree](https://maxinebelle-portfolio.vercel.app/queuefree/)** · React and Firebase<br>
+A campus queueing app that lets students take a digital ticket and follow their wait from their phones. [Try the app](https://queuefree-six.vercel.app/) · [Source](https://github.com/maxinebelle/queuefree)
+
+**[Hotel Booking System](https://maxinebelle-portfolio.vercel.app/hotel/)** · PHP and Laravel<br>
+An academic project where I studied the structure of a Laravel application.
+
+**[RoomAR](https://maxinebelle-portfolio.vercel.app/design/)** · UI/UX design<br>
+Six Figma screens explore how to browse furniture and compare finishes alongside a room preview.
+
+## Inside the portfolio
+
+Next.js generates the home page and four case studies. The interactive sections support touch, keyboard navigation and reduced motion.
 
 - [About](app/AboutPortrait.tsx) pairs the hinged window with [portrait reactions](app/LivingPhoto.tsx).
 - [Interactive components](app/interactive.tsx) include the instant camera, bookshelf, design spreads and mobile menu.
-- [Content](app/content.ts) holds the biography, links, projects, coursework and skills. [Certificates](app/Certificates.tsx) groups the seven documents by achievement.
-- [The opening](app/Prologue.tsx) uses a local sprite sheet. The hamster, camera, textures and portrait expressions include AI-generated artwork. The resting portrait uses the original photo. Some project marks are illustrative recreations.
+- [Portfolio content](app/content.ts) holds the biography, projects, coursework and skills. [Honors](app/recognition.ts) records recognition and the terms covered by individual certificates.
+- [The opening animation](app/Prologue.tsx) uses a canvas and a local sprite sheet. The hamster, camera, textures and portrait expressions include AI-generated artwork. The resting portrait uses the original photo. Some project marks are illustrative recreations.
 
-## Run locally
+<details>
+<summary><strong>Run and test the site locally</strong></summary>
 
 Use Node.js 24 and npm.
 
@@ -31,22 +47,28 @@ npm ci
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). For a local production server, run `npm run build` and then `npm start`.
-
-## Check a change
+Open [localhost:3000](http://localhost:3000). For a production build, run the following commands.
 
 ```sh
 npm run lint
 npm run typecheck
-npm run build:pages
+npm run build
+npm start
 ```
 
-With the site running, use `npm test` for Playwright and axe checks in Microsoft Edge. The tests cover responsive layouts, keyboard navigation, image loading, certificate controls, project galleries and the résumé download. Screenshots stay in the ignored `.local/` directory.
+With the site running, use `npm test` in another terminal for Playwright and axe checks in Microsoft Edge. The tests cover responsive layouts, keyboard navigation, certificate controls, project galleries and the résumé download. Screenshots stay in the ignored `.local/` directory.
 
-Run `node motion-tests.mjs` for Edge. For Firefox, install the Playwright browser with `npx playwright install firefox` and run `node motion-tests.mjs --firefox`. Set `TEST_URL` to test another deployment.
+Run `node motion-tests.mjs` for Edge. For Firefox, install the Playwright browser with `npx playwright install firefox` and run `node motion-tests.mjs --firefox`. Set `TEST_URL` to check another deployment.
 
-## Publishing
+</details>
 
-The [Pages workflow](.github/workflows/pages.yml) runs on pushes to `main`. It installs locked dependencies, checks the code, builds the static export and publishes `out/` to GitHub Pages. The production base path is `/portfolio`. Keep local drafts, source documents and private details outside `public/`.
+<details>
+<summary><strong>Publishing and maintaining the profile</strong></summary>
 
-The [profile README](https://github.com/maxinebelle/maxinebelle) lives in a separate repository. Run `npm run profile` to preview its Markdown. With that repository cloned alongside this one, `npm run profile -- --write` updates the marked section. Review its screenshots and animated previews separately before committing.
+[Vercel](https://maxinebelle-portfolio.vercel.app/) serves the Next.js site at the root of the domain. The production address supplies the canonical URLs, social preview and sitemap. To deploy manually from the linked project, use `npx vercel deploy --prod`. Keep drafts, local credentials and private source documents outside `public/`.
+
+The [Pages workflow](.github/workflows/pages.yml) also runs on pushes to `main` to preserve the [original link](https://maxinebelle.github.io/portfolio/). It uses `npm run build:pages` to generate a static export under `/portfolio/`.
+
+The [GitHub profile](https://github.com/maxinebelle/maxinebelle) lives in a sibling repository. Run `npm run profile` to preview the Markdown. Run `npm run profile -- --write` to update the marked section and copy thumbnails. [Profile maintenance](https://github.com/maxinebelle/maxinebelle/blob/main/MAINTENANCE.md) covers artwork, animations and the activity calendar.
+
+</details>
