@@ -3,102 +3,15 @@ import Image from "next/image";
 import { basePath } from "./paths";
 import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
+import { groups } from "./recognition";
 import { honors, school } from "./content";
 
-const groups = [
-  {
-    heading: "Academic honors",
-    entries: [
-      {
-        role: "Dean’s List",
-        detail: "First semester, AY 2024–2025",
-        certs: [
-          {
-            file: "deans-list",
-            title: "Certificate of Achievement",
-            date: "19 September 2025",
-          },
-        ],
-      },
-      {
-        role: "Top 20 BSIT-1 Dean’s Listers",
-        detail: "First semester, AY 2023–2024",
-        certs: [
-          {
-            file: "academic-excellence",
-            title: "Academic Excellence Award",
-            date: "21 September 2024",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    heading: "Leadership & service",
-    entries: [
-      {
-        role: "Computer Literacy Program",
-        detail: "Volunteer",
-        certs: [
-          {
-            file: "literacy",
-            title: "Certificate of Appreciation",
-            date: "27 July 2026",
-          },
-        ],
-      },
-      {
-        role: "CCS-CARES Secretary",
-        detail: "AY 2024–2025",
-        certs: [
-          {
-            file: "service",
-            title: "Certificate of Recognition",
-            date: "19 September 2025",
-          },
-          {
-            file: "leadership",
-            title: "Leadership Award",
-            date: "21 September 2024",
-          },
-        ],
-      },
-    ],
-  },
-  {
-    heading: "Design competitions",
-    entries: [
-      {
-        role: "12th UC ICT Congress",
-        detail: "UI/UX Competition participant",
-        certs: [
-          {
-            file: "congress",
-            title: "Certificate of Participation",
-            date: "21 April 2026",
-          },
-        ],
-      },
-      {
-        role: "UI/UX Figma Competition",
-        detail: "Third place · UCLM",
-        certs: [
-          {
-            file: "figma",
-            title: "Certificate of Appreciation",
-            date: "3 March 2026",
-          },
-        ],
-      },
-    ],
-  },
-];
 const archive = groups.flatMap((group) =>
   group.entries.flatMap((entry) =>
     entry.certs.map((cert) => ({
       ...cert,
       role: entry.role,
-      detail: entry.detail,
+      detail: cert.term ?? entry.detail,
     })),
   ),
 );
@@ -121,11 +34,11 @@ export function Certificates() {
               <div key={role} className="award">
                 <h5>{role}</h5>
                 <p>{detail}</p>
-                {certs.map(({ file, title, date }) => (
+                {certs.map(({ file, title, date, term }) => (
                   <button
                     type="button"
                     key={file}
-                    aria-label={`View ${title} for ${role}, ${date}`}
+                    aria-label={`View ${title} for ${role}, ${term ?? detail}, issued ${date}`}
                     aria-haspopup="dialog"
                     onClick={() => {
                       select(archive.findIndex((item) => item.file === file));
@@ -140,6 +53,7 @@ export function Certificates() {
                     />
                     <span>
                       {title}
+                      {term && <span className="certificateTerm">{term}</span>}
                       <time>{date}</time>
                     </span>
                     <ArrowUpRight aria-hidden="true" size={17} />

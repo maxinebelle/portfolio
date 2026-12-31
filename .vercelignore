@@ -1,0 +1,10 @@
+.local/
+.git/
+.env*
+.next/
+out/
+node_modules/
+*.tsbuildinfo
+next-env.d.ts
+public/snow-hamster.webp
+public/studio.webp

@@ -112,9 +112,19 @@ try {
   await shot("milestones", 760);
   const cards = p.locator(".award button");
   assert.equal(await cards.count(), 7);
+  assert.equal(
+    await p.locator(".award p").first().innerText(),
+    "First through third year",
+  );
+  const term = "First semester, AY 2024–2025";
+  assert.equal(
+    await cards.first().locator(".certificateTerm").innerText(),
+    term,
+  );
   const viewer = p.locator(".certificateViewer");
   await cards.first().click();
   await viewer.waitFor();
+  assert.equal(await viewer.locator("h4").innerText(), "Dean’s List · " + term);
   const certificates = new Set();
   for (let n = 0; n < 7; n++) {
     const photo = viewer.locator("img");

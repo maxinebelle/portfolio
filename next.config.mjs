@@ -1,13 +1,18 @@
 const pages = process.env.npm_lifecycle_event === "build:pages";
 const basePath = pages ? "/portfolio" : "";
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const siteUrl = pages
+  ? "https://maxinebelle.github.io/portfolio/"
+  : process.env.SITE_URL || (productionHost && `https://${productionHost}/`);
 
 export default {
   devIndicators: false,
   images: { unoptimized: true },
   basePath,
-  ...(pages && { output: "export", trailingSlash: true }),
+  trailingSlash: true,
+  ...(pages && { output: "export" }),
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
-    ...(pages && { SITE_URL: "https://maxinebelle.github.io/portfolio/" }),
+    ...(siteUrl && { SITE_URL: siteUrl }),
   },
 };
