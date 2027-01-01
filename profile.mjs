@@ -7,18 +7,31 @@ const path = directory + "README.md";
 const root = "https://maxinebelle-portfolio.vercel.app/";
 const site = (target) => new URL(target, root).href;
 const link = (label, target) => `[${label}](${site(target)})`;
-const email = `[${person.email}](mailto:${person.email})`;
 const xml = (text) => text.replaceAll("&", "&amp;").replaceAll('"', "&quot;");
 
-function image(file, target, alt, width = "100%", still = "") {
+function image(file, target, alt, width = "100%", sources = []) {
   const img = `<img src="previews/${file}" alt="${xml(alt)}" width="${width}">`;
-  const content = still
-    ? `<picture><source media="(prefers-reduced-motion: reduce)" srcset="previews/${still}">${img}</picture>`
-    : img;
+  const variants = sources
+    .map(([media, src]) => `<source media="${media}" srcset="${src}">`)
+    .join("");
+  const content = variants ? `<picture>${variants}${img}</picture>` : img;
   return `<a href="${site(target)}">${content}</a>`;
 }
-const movie = (name, target, alt, width) =>
-  image(name + ".webp", target, alt, width, name + "-still.webp");
+
+const reduced = "(prefers-reduced-motion: reduce)";
+const mobile = "(max-width: 640px)";
+function movie(name, target, alt, width) {
+  const sources = [];
+  if (name === "about" || name === "contact") {
+    sources.push([
+      mobile + " and " + reduced,
+      "previews/" + name + "-mobile-still.webp",
+    ]);
+    sources.push([mobile, "previews/" + name + "-mobile.webp"]);
+  }
+  sources.push([reduced, "previews/" + name + "-still.webp"]);
+  return image(name + ".webp", target, alt, width, sources);
+}
 function fold(title, body) {
   return `<details>
 <summary>${title}</summary>
@@ -28,49 +41,26 @@ ${body}
 </details>`;
 }
 
-const books = {
-  safetrack: [
-    "SafeTrack",
-    "Smartwatch alerts",
-    "Our team paired a child’s smartwatch with a guardian’s phone. I worked on device pairing, location tracking and notifications. I tested whether guardians received an alert both when the watch entered a safe zone and when it left.",
-  ],
-  queuefree: [
-    "QueueFree",
-    "Campus queues",
-    "Students choose a campus office, take a digital ticket and follow their place in line. At the counter, staff can call and finish tickets for their window. The app uses React and Firebase.",
-  ],
-  hotel: [
-    "Hotel Booking System",
-    "Laravel",
-    "I used this coursework project to study how a PHP application is organized and how Laravel, Jetstream and Livewire fit together.",
-  ],
-  design: [
-    "RoomAR",
-    "Furniture design in Figma",
-    "I designed six Figma screens for a furniture catalog, room scanning, customization and saved designs. The prototype shows how someone could go from browsing a room to choosing a piece of furniture for it.",
-  ],
-};
+function links(items) {
+  return (
+    '<p align="center">' +
+    items
+      .map(([label, target]) => `<a href="${site(target)}">${label}</a>`)
+      .join(" &thinsp;·&thinsp; ") +
+    "</p>"
+  );
+}
 
-const volumes = projects.map(({ slug, links }, i) => {
-  const [name, subtitle, description] = books[slug];
-  const actions = [link("View " + name + " ↗", slug + "/")];
-  if (links?.["Live website"])
-    actions.push(link("Live app", links["Live website"]));
-  if (links?.["Source code"])
-    actions.push(link("Source", links["Source code"]));
-  const spread = image(
-    "books/" + slug + ".webp",
-    slug + "/",
-    "Open the " + name + " case study",
-    "520",
-  );
-  return fold(
-    `<strong>0${i + 1}　${name}</strong> · ${subtitle}`,
-    [`<p align="center">${spread}</p>`, description, actions.join(" · ")].join(
-      "\n\n",
-    ),
-  );
-});
+const shortTitles = { hotel: "Hotel&nbsp;Booking", design: "RoomAR" };
+const projectLinks = projects.map(({ slug, title }) => [
+  shortTitles[slug] ?? title,
+  slug + "/",
+]);
+const queue = projects.find((p) => p.slug === "queuefree").links;
+const work = `- **SafeTrack** · For our capstone, I worked on device pairing, location tracking and notifications. I tested whether a guardian’s phone received an alert when a child’s watch entered or left a safe zone.
+- **QueueFree** · Students take a digital ticket and follow their place in a campus queue. The app uses React and Firebase. ${link("Try it", queue["Live website"])} · ${link("Source code", queue["Source code"])}
+- **Hotel Booking System** · I studied how a Laravel application organizes its PHP code and how Jetstream and Livewire fit together.
+- **RoomAR** · I designed six Figma screens for browsing furniture, previewing a room and comparing finishes.`;
 
 const awards = groups
   .map(({ heading, entries }) => {
@@ -98,68 +88,57 @@ const toolkit = [
   .map((label) => `- **${label}** — ${skills[label]}`)
   .join("\n");
 
+const education = `**BS in Information Technology** · Expected graduation in 2027<br>
+${school}
+
+- **Dean’s Lister from ${deansList.years.toLowerCase()}** and CHED Merit Scholarship grantee. I placed in the top 20 among first-year BSIT Dean’s Listers in the first semester of AY 2023–2024.
+- **Third place** in the UCLM UI/UX Figma Competition and participant in the 12th UC ICT Congress UI/UX Competition.
+- **CCS-CARES Secretary** in AY 2024–2025 and volunteer with the Computer Literacy Program.
+
+${link("Coursework & TOPCIT", "#education")} · ${link("Leadership & honors", "#honors")}
+
+The Dean’s List Certificate of Achievement covers the ${deansList.certificateTerm.replace("First semester,", "first semester of")}. Select a certificate to see it at full size.
+
+${awards}`;
+
 const profile = `<!-- portfolio:start -->
 
-${image("folio.svg", "#top", person.name + " · IT student in Cebu, Philippines · Open my portfolio")}
+${image("cover.webp", "#top", person.name + " · Open my portfolio", "100%", [[reduced, "banner.jpg"]])}
+${image("interests.svg", "#skills", person.interests.join(" · "))}
+
+${links([
+  ["<strong>Open portfolio ↗</strong>", "#top"],
+  ["Résumé", person.resume],
+  ["Email", "mailto:" + person.email],
+])}
+
+${movie("about", "#about", "Hello, I’m Marie Belle. I’m a fourth-year IT student in Cebu. I build and test software, from digital queues to smartwatch alerts.")}
+${movie("work", "#work", "Selected work · Browse my interactive bookshelf")}
+
+${links(projectLinks)}
 
 <p align="center">
-  <a href="${site("#top")}"><strong>Portfolio</strong></a> &nbsp;·&nbsp; <a href="${site("#work")}">Projects</a> &nbsp;·&nbsp; <a href="${site(person.resume)}">Résumé</a> &nbsp;·&nbsp; <a href="mailto:${person.email}">Email</a>
+${movie("roomar", "#designs", "Explore my RoomAR interface designs in Figma", "408")}
+${movie("journal", "#notes", "Beyond the screen · Open my photo journal", "408")}
 </p>
 
-I’m **Marie Belle**, a fourth-year IT student in Lapu-Lapu City, Cebu. I’m looking for an **IT internship** where I can help build and test software.
+${links([
+  ["Design explorations", "#designs"],
+  ["Photo journal", "#notes"],
+])}
 
-In ${link("QueueFree", "queuefree/")}, students can take a digital ticket and follow their place in line from anywhere on campus. For our ${link("SafeTrack", "safetrack/")} capstone, I tested whether a guardian’s phone received an alert when a child’s watch left a safe zone.
+${fold("<strong>My role in each project</strong>", work)}
 
-${image("shelf.svg", "#work", "01 · Selected work")}
+${fold("<strong>Skills &amp; tools</strong>", toolkit + "\n\n" + link("Explore my toolkit", "#skills"))}
 
-${movie("library", "#work", "Open my interactive bookshelf on the website")}
+${fold("<strong>Education, honors &amp; certificates</strong>", education)}
 
-Choose a title to open its pages here, or ${link("browse the bookshelf", "#work")}.
+${movie("contact", "mailto:" + person.email, "Say hello · I’m looking for an IT internship where I can help build and test software.")}
 
-${volumes.join("\n\n")}
-
-${image("studio.svg", "#skills", "02 · Inside my toolkit")}
-
-I work with **JavaScript** on the web, **SQL** for data and **Figma** for interface design. In **RoomAR**, I put the material options beside the room preview so people could compare finishes without switching screens.
-
-<p align="center">
-${movie("design", "#designs", "Explore the RoomAR interface studies in my portfolio", "86%")}
-</p>
-
-${fold("<strong>Tools by category</strong>", toolkit + "\n\n" + link("View my skills", "#skills"))}
-
-${image("study.svg", "#education", "03 · Education & honors")}
-
-**BS in Information Technology**<br>
-${school} · Expected graduation in 2027
-
-- **Dean’s Lister from ${deansList.years.toLowerCase()}** and CHED Merit Scholarship grantee. I ranked among the top 20 first-year BSIT Dean’s Listers in the first semester of AY 2023–2024.
-- **Third place** in the UCLM UI/UX Figma Competition. I also participated in the 12th UC ICT Congress UI/UX Competition.
-- **CCS-CARES Secretary** in AY 2024–2025 and a volunteer with the Computer Literacy Program.
-
-${fold(
-  "<strong>Browse my certificates</strong>",
-  `The Dean’s List Certificate of Achievement covers the ${deansList.certificateTerm.replace("First semester,", "first semester of")}. Select any document to see it at full size.
-
-${awards}`,
-)}
-
-${link("Coursework & TOPCIT", "#education")} · ${link("Honors & service", "#honors")}
-
-${image("journal.svg", "#notes", "04 · Beyond the screen")}
-
-I write things down when I’m overthinking. On quieter evenings, I pick up a book or watch a horror movie that makes the evening a little less quiet.
-
-<p align="center">
-${movie("notes", "#notes", "Open my instant-camera journal", "59%")}
-${movie("portrait", "#about", "The portrait window in my portfolio", "39%")}
-</p>
-
-<p align="center"><a href="${site("#notes")}">Photo journal</a> &nbsp;·&nbsp; <a href="${site("#about")}">About me</a></p>
-
-${image("letter.svg", "mailto:" + person.email, "Get in touch · Email Marie Belle")}
-
-${email} · ${link("Résumé", person.resume)}
+${links([
+  [person.email, "mailto:" + person.email],
+  ["Résumé (PDF)", person.resume],
+])}
 
 <!-- portfolio:end -->`;
 

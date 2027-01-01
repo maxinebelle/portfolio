@@ -69,6 +69,6 @@ Run `node motion-tests.mjs` for Edge. For Firefox, install the Playwright browse
 
 The [Pages workflow](.github/workflows/pages.yml) also runs on pushes to `main` to preserve the [original link](https://maxinebelle.github.io/portfolio/). It uses `npm run build:pages` to generate a static export under `/portfolio/`.
 
-The [GitHub profile](https://github.com/maxinebelle/maxinebelle) lives in a sibling repository. Run `node scripts/profile-art.mjs` to render the book cover, chapter titles and letter. Run `npm run profile` to preview the Markdown, or `npm run profile -- --write` to update the marked section and copy certificate thumbnails. See [profile maintenance](https://github.com/maxinebelle/maxinebelle/blob/main/MAINTENANCE.md) for the project previews.
+The [GitHub profile](https://github.com/maxinebelle) lives in a sibling repository. With this site running on port 3000, use `node scripts/profile-cover.mjs` for the landing page and `node scripts/profile-preview.mjs` for the remaining animations. Run `npm run profile` to preview the Markdown or `npm run profile -- --write` to update the marked section and copy certificate thumbnails. See [profile maintenance](https://github.com/maxinebelle/maxinebelle/blob/main/MAINTENANCE.md) for details.
 
 </details>
