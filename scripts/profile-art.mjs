@@ -1,183 +1,207 @@
-import { writeFileSync, mkdirSync } from "node:fs";
-import sharp from "sharp";
-import { skills } from "../app/content.ts";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { openSync } from "fontkit";
+import { person } from "../app/content.ts";
 
+// Self-contained artwork for GitHub's image renderer. All lettering, paper
+// details and ornaments stay sharp as the profile scales down on a phone.
 const folder = "../maxinebelle/previews/";
-mkdirSync(folder + "shortcuts", { recursive: true });
-const xml = (s) =>
-  s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-function save(file, width, height, label, art) {
+mkdirSync(folder, { recursive: true });
+const xml = (text) =>
+  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+const base64 = (path) => readFileSync(path).toString("base64");
+const fonts = {
+  roman: [
+    "@fontsource/cormorant-garamond",
+    "cormorant-garamond-latin-500-normal",
+  ],
+  italic: [
+    "@fontsource/cormorant-garamond",
+    "cormorant-garamond-latin-500-italic",
+  ],
+  signature: ["@fontsource/allura", "allura-latin-400-normal"],
+  sans: ["@fontsource-variable/manrope", "manrope-latin-wght-normal"],
+};
+const faces = Object.fromEntries(
+  Object.entries(fonts).map(([key, [pkg, file]]) => [
+    key,
+    openSync("node_modules/" + pkg + "/files/" + file + ".woff2"),
+  ]),
+);
+
+// Use the exact curves from the website fonts. External font requests and
+// delayed loading inside an SVG would otherwise change the cover layout.
+function type(
+  text,
+  family,
+  size,
+  x,
+  y,
+  fill,
+  { tracking = 0, width, center = false } = {},
+) {
+  const font = faces[family];
+  const run = font.layout(text);
+  const sy = size / font.unitsPerEm;
+  const advance = run.advanceWidth * sy + (run.glyphs.length - 1) * tracking;
+  const sx = sy * (width ? width / advance : 1);
+  let offset = 0;
+  const paths = run.glyphs
+    .map((glyph, i) => {
+      if (glyph.id === 0) throw Error("Missing glyph in " + text);
+      const { xAdvance, xOffset, yOffset } = run.positions[i];
+      const tx = offset + xOffset;
+      offset += xAdvance + tracking / sy;
+      return glyph.path.commands.length
+        ? `<path transform="translate(${tx.toFixed(2)} ${yOffset})" d="${glyph.path.toSVG()}"/>`
+        : "";
+    })
+    .join("");
+  const left = center ? x - (width || advance) / 2 : x;
+  return {
+    width: width || advance,
+    svg: `<g fill="${fill}" ${family === "sans" ? `stroke="${fill}" stroke-width="${0.94 / sy}" stroke-linejoin="round"` : ""} transform="translate(${left} ${y}) scale(${sx} -${sy})">${paths}</g>`,
+  };
+}
+function save(name, title, height, styles, art) {
   writeFileSync(
-    folder + file + ".svg",
-    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${xml(label)}">
+    folder + name + ".svg",
+    `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="${height}" viewBox="0 0 1200 ${height}" role="img" aria-labelledby="title">
+<title id="title">${xml(title)}</title>
+<defs>
+ <path id="spark" d="M0-29C2-7 4-3 20 0C4 3 2 7 0 29C-2 7-4 3-20 0C-4-3-2-7 0-29"/>
+ <linearGradient id="foil" x1="0" x2="1" y1=".7" y2=".2"><stop stop-color="#97703e"/><stop offset=".28" stop-color="#dec288"/><stop offset=".58" stop-color="#ae8349"/><stop offset="1" stop-color="#f1d49e"/></linearGradient>
+ <linearGradient id="cloth" x1="0" x2=".65" y2="1"><stop stop-color="#335449"/><stop offset="1" stop-color="#142f2a"/></linearGradient>
+ <linearGradient id="paper" x1="0" x2=".9" y1=".4" y2="1"><stop stop-color="#f2ede4"/><stop offset=".48" stop-color="#fcf8ee"/><stop offset="1" stop-color="#e8e0d1"/></linearGradient>
+ <pattern id="weave" width="4" height="4" patternUnits="userSpaceOnUse"><path stroke="#fff" stroke-opacity=".07" d="M1 0v4M0 1h4"/><path stroke="#101611" stroke-opacity=".05" d="M3 0v4"/></pattern>
+</defs>
+<style>
+${styles.trim()}
+@media(prefers-reduced-motion:no-preference) {
+ .spark {animation:glow 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+ .late {animation-delay:-2s}
+ @keyframes glow {0%,100%{opacity:.98}50%{transform:scale(.62) rotate(22deg);opacity:.42}}
+}
+</style>
 ${art}
 </svg>\n`,
   );
 }
-async function embed(name, width) {
-  const bytes = await sharp("public/" + name + ".webp")
-    .resize(width)
-    .webp({ quality: 85 })
-    .toBuffer();
-  return "data:image/webp;base64," + bytes.toString("base64");
-}
-const camera = await embed("instant-camera", 210);
-const portrait = await embed("about", 145);
-const icons = [
-  [
-    "about",
-    "About",
-    `<g transform="rotate(-6 56 47)"><rect x="24" y="10" width="64" height="76" rx="2" fill="#fffef9" stroke="#d7cebd"/>
- <image xlink:href="${portrait}" x="29" y="15" width="54" height="54"/><path d="M42 78h26" stroke="#bfaa8b"/></g>
- <path d="M39 8l33 -3 1 12 -33 3Z" fill="#d7bc87" opacity=".77"/>`,
-  ],
-  [
-    "projects",
-    "Projects",
-    `<path stroke="#784528" stroke-width="6" d="M15 81H97"/>
- ${["#274d41", "#344962", "#9c513c", "#5f4b63"]
-   .map(
-     (
-       color,
-       i,
-     ) => `<g transform="translate(${23 + 16 * i} ${[19, 11, 22, 16][i]}) rotate(${i === 3 ? -9 : 0} 8 60)">
- <rect width="16" height="${[59, 67, 56, 62][i]}" rx="3" fill="${color}"/><path d="M3 3V${[56, 64, 53, 59][i]}" stroke="#fff" opacity=".17"/>
- <path d="M1 6h14M1 9h14M1 48h14M1 51h14" stroke="#d5b381"/><path d="M8 22l3 6 -3 6 -3 -6Z" fill="#e0bd8a"/></g>`,
-   )
-   .join("")}`,
-  ],
-  [
-    "journal",
-    "Journal",
-    `<g transform="rotate(8 55 46)"><rect x="38" y="9" width="42" height="52" fill="white"/><rect x="41" y="12" width="36" height="38" fill="#798d93"/><path d="M41 37l10 -7 9 8 17 -13v25H41Z" fill="#526456"/></g><image xlink:href="${camera}" x="14" y="28" width="84" height="56"/>`,
-  ],
-  [
-    "design",
-    "Design",
-    `<g transform="rotate(8 56 45)"><rect x="20" y="15" width="72" height="64" rx="5" fill="#fffefb" stroke="#c8b7a1"/>
- <path d="M26 21h29v35H26Z" fill="#b3805a"/><path d="M59 21h27v16H59Z" fill="#40594c"/><path d="M59 41h27v15H59Z" fill="#84677d"/>
- <path d="M26 63h33M26 68h20" stroke="#6c5c4f" stroke-width="2"/></g>
- <g transform="rotate(40 72 49)"><rect x="69" y="11" width="8" height="72" rx="2" fill="#5a3528"/><path d="M69 83h8l-4 10Z" fill="#bb855e"/>
- <path d="M70 16h6M70 19h6" stroke="#eed3a6"/></g>`,
-  ],
-  [
-    "skills",
-    "Skills",
-    `<rect x="15" y="17" width="82" height="57" rx="5" fill="#15191a"/><rect x="19" y="21" width="74" height="48" rx="2" fill="#33463f"/>
- <path d="M45 34l-11 11 11 10M67 34l11 11 -11 10M60 30l-8 29" stroke="#f2d7aa" stroke-width="3" fill="none"/>
- <path d="M15 73h82l6 5 -3 3H12l-3 -3Z" fill="#aaa79f"/><path d="M43 74h26" stroke="#615b53" stroke-width="2"/>`,
-  ],
-  [
-    "honors",
-    "Honors",
-    `<path fill="#254f43" d="M39 47h19l-9 40 -9 -11 -13 3Zm16 0h19l12 32 -14 -3 -9 11Z"/>
- <circle cx="56" cy="38" r="29" fill="url(#gold)" stroke="#815638" stroke-width="2"/><circle cx="56" cy="38" r="23" fill="none" stroke="#84572d"/>
- <path d="M56 18Q57 37 76 38Q57 39 56 58Q55 39 36 38Q55 37 56 18" fill="#734825"/>`,
-  ],
-  [
-    "resume",
-    "Résumé",
-    `<path d="M27 10h42l16 16v58H27Z" fill="#fffef9" stroke="#b7ab9e"/><path d="M69 10v16h16" fill="#d0c6bb"/>
- <path d="M35 24h22M35 31h28M35 42h42M35 48h36" stroke="#8c8076" stroke-width="2"/>
- <rect x="21" y="56" width="57" height="21" rx="2" fill="#944432"/><text x="50" y="71" font-family="Arial" font-weight="bold" font-size="14" fill="white" text-anchor="middle">PDF</text>`,
-  ],
-  [
-    "contact",
-    "Contact",
-    `<path fill="#ac835b" d="M16 34L56 8l40 26v45H16Z"/><rect x="26" y="19" width="60" height="49" fill="#fffdf7"/><path d="M36 28h40M36 35h34" stroke="#cca984"/>
- <path d="M16 34l40 21 40 -21v45H16Z" fill="#d7b58d"/><path d="M16 79L56 49 96 79Z" fill="#eccfa9" stroke="#b08d60"/>
- <circle cx="56" cy="55" r="11" fill="#883f37"/><circle cx="56" cy="55" r="8" fill="none" stroke="#c57c63"/><path d="M56 49l1 5 5 1 -5 1 -1 5 -1 -5 -5 -1 5 -1Z" fill="#ebce9c"/>`,
-  ],
-];
-for (const [i, [name, label, graphic]] of icons.entries()) {
+const star = (x, y, scale, color = "#c19656", late = false) =>
+  `<g transform="translate(${x},${y}) scale(${scale})"><use class="spark${late ? " late" : ""}" xlink:href="#spark" fill="${color}"/></g>`;
+const mask = readFileSync("public/silhouette.svg", "utf8").match(
+  /<path [^>]+\/>/,
+)[0];
+save(
+  "folio",
+  person.name + " · IT student in Cebu, Philippines · Open my portfolio",
+  558,
+  `
+@media(prefers-reduced-motion:no-preference){
+ .orbit{animation:orbit 19s linear infinite;transform-origin:918px 288px}
+ @keyframes orbit {to{transform:rotate(360deg)}}
+ .swash{stroke-dasharray:520;animation:swash 9s ease-in-out infinite}
+ @keyframes swash{0%,100%{stroke-dashoffset:0}74%{stroke-dashoffset:0}86%{stroke-dashoffset:-520}86.01%{stroke-dashoffset:520}}
+ .arrow{animation:nudge 4s ease-in-out infinite}
+ @keyframes nudge{15%,45%{transform:translate(0)}30%{transform:translate(5px,-5px)}}
+}`,
+  `
+<defs>
+ <clipPath id="cutout">${mask}</clipPath>
+ <clipPath id="frame"><path d="M712 514V283a206 206 0 0 1 412 0V514Z"/></clipPath>
+ <linearGradient id="fold"><stop stop-color="#33240e" stop-opacity=".24"/><stop offset=".32" stop-color="#33240e" stop-opacity=".06"/><stop offset="1" stop-color="#33240e" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1200" height="558" fill="url(#paper)"/>
+<path fill="url(#cloth)" d="M0 0H61V558H0Z"/>
+<path stroke="url(#foil)" fill="none" d="M15 0V558 M47 0V558 M53 0V558 M0 38H61 M0 45H61 M0 513H61 M0 520H61"/>
+<rect width="1200" height="558" fill="url(#weave)" opacity=".65"/>
+<rect x="61" width="54" height="558" fill="url(#fold)"/>
+<rect x="90" y="24" width="1084" height="510" fill="none" stroke="#b49b72"/>
+<path stroke="#bb9a64" d="M31 82V227 M31 331V476"/>
+${star(31, 279, 0.65, "#e2c089")}
+<path d="M712 514V283a206 206 0 0 1 412 0V514Z" fill="url(#cloth)"/>
+<g clip-path="url(#frame)">
+ <rect x="700" y="60" width="440" height="460" fill="url(#weave)"/>
+ <circle cx="918" cy="288" r="171" fill="none" stroke="#c2a977" stroke-opacity=".68"/>
+ <g class="orbit">
+ <circle cx="918" cy="288" r="193" stroke="#dbc28a" stroke-width="1.8" stroke-dasharray="1 7" fill="none"/>
+ <circle cx="918" cy="95" r="6" fill="#f3d19b"/><circle cx="918" cy="481" r="4" fill="#edd09d"/>
+ </g>
+ <g transform="translate(692 -53) scale(1.04)" clip-path="url(#cutout)">
+  <image xlink:href="data:image/webp;base64,${base64("public/portrait.webp")}" width="400" height="548" preserveAspectRatio="none"/>
+ </g>
+</g>
+<path d="M700 514V283a218 218 0 0 1 436 0V514M691 514H1145" stroke="#a78b56" stroke-width="2" fill="none"/>
+${star(755, 216, 0.72, "#f2d393")}
+${star(1090, 279, 1.12, "#fbe8c3", true)}
+${star(1072, 244, 0.35, "#e6c188")}
+${star(688, 101, 0.93)}
+${star(663, 131, 0.37, "#947147", true)}
+${type("IT STUDENT   /   CEBU, PH", "sans", 20, 135, 105, "#324b3e", { tracking: 4 }).svg}
+${type("Marie Belle", "roman", 142, 124, 266, "#162e27", { width: 546, tracking: -6 }).svg}
+<g transform="rotate(-6 446 350)">
+ ${type("D. Lariba", "signature", 110, 276, 373, "#764734", { width: 355 }).svg}
+ <path class="swash" d="M202 399Q420 368 641 407Q539 397 474 402" stroke="#a17a46" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</g>
+${type("OPEN MY PORTFOLIO", "sans", 20, 137, 483, "#324b3e", { tracking: 2, width: 247 }).svg}
+<path class="arrow" d="M408 481l19-19m-18 0h18v18" stroke="#243e36" stroke-width="2.7" fill="none"/>`,
+);
+
+for (const [i, [file, first, second]] of [
+  ["shelf", "Selected", "work"],
+  ["studio", "Inside my", "toolkit"],
+  ["study", "Education", "& honors"],
+  ["journal", "Beyond the", "screen"],
+].entries()) {
+  const heading = type(first, "roman", 78, 97, 86, "currentColor");
+  const end = type(
+    second,
+    "italic",
+    78,
+    97 + heading.width + 18,
+    86,
+    "currentColor",
+  );
+  const rule = 97 + heading.width + 18 + end.width + 42;
   save(
-    "shortcuts/" + name,
-    112,
+    file,
+    first + " " + second,
     120,
-    label,
-    `<defs>
- <linearGradient id="paper" x2=".45" y2="1"><stop stop-color="#fbfaf7"/><stop offset="1" stop-color="#eae2d6"/></linearGradient>
- <linearGradient id="gold" x2="1" y2=".4"><stop stop-color="#a57137"/><stop offset=".55" stop-color="#f4d492"/><stop offset="1" stop-color="#b17f42"/></linearGradient>
- <filter id="shade" x="-25%" y="-25%" width="150%" height="170%"><feDropShadow dy="3" dx="0" stdDeviation="2.3" flood-color="#382417" flood-opacity=".24"/></filter>
- </defs>
- <style>@media(prefers-reduced-motion:no-preference){.art{animation:lift 10s ${i * 0.21}s ease-in-out infinite}@keyframes lift{0%,8%,100%{transform:translateY(0)}4%{transform:translateY(-4px)}}}</style>
- <rect x="2" y="2" width="108" height="116" rx="16" fill="url(#paper)"/>
- <g filter="url(#shade)" class="art">${graphic}</g>
- <text x="56" y="105" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="600" fill="#31281e">${label}</text>`,
+    `
+ svg{color:#223e32}
+ .number{color:#7d553e}
+ @media(prefers-color-scheme:dark){svg{color:#f6f0e4}.number{color:#edc78b}}
+ `,
+    `<g class="number">${type("0" + (i + 1), "italic", 38, 2, 83, "currentColor").svg}</g>
+ <path d="M70 40v52M${rule} 70H1115" stroke="#b99c70" stroke-width="1.4"/>
+ ${heading.svg}${end.svg}
+ ${star(1160, 69, 1.05)}`,
   );
 }
 
 save(
-  "hello",
-  760,
-  280,
-  "Hi, I’m Marie Belle. I’m a fourth-year IT student in Cebu looking for an internship in software development or testing.",
+  "letter",
+  "Send Marie Belle an email",
+  240,
   `
-<style>
-text {font:24px system-ui,sans-serif;fill:#262724}
-@media(prefers-reduced-motion:no-preference){
-.bubble{animation:enter .6s ease-out backwards}
-@keyframes enter{from{opacity:0;transform:translateY(12px)}}
-.dots{animation:typing 1.1s both}
-@keyframes typing{0%,30%,70%,100%{opacity:0}12%,50%,86%{opacity:1}}
-}
-</style>
-<g class="bubble"><path fill="#264d40" d="M482 8h240q27 0 27 27v6q0 12 10 22l-26 -3q-6 3 -18 3H482a27.5 27.5 0 0 1 0 -55"/><text x="480" y="44" style="fill:white">Hi! Who built this?</text></g>
-<g opacity="0" class="dots" fill="#a58c70"><circle cx="40" cy="111" r="6"/><circle cx="63" cy="111" r="6"/><circle cx="86" cy="111" r="6"/></g>
-<g class="bubble" style="animation-delay:1.1s">
-<rect x="10" y="80" rx="27" width="699" height="80" fill="#eeeae4"/>
-<text x="36" y="113">I’m Marie Belle, a fourth-year IT student in</text>
-<text x="36" y="143">Lapu-Lapu City, Cebu.</text>
+ @media(prefers-reduced-motion:no-preference){
+ .note{animation:lift 7s ease-in-out infinite}
+ @keyframes lift{0%,15%,95%,100%{transform:translateY(7px)}38%,74%{transform:translateY(-29px)}}
+ .thread{stroke-dasharray:3 10;animation:thread 1.1s linear infinite}
+ @keyframes thread{to{stroke-dashoffset:-26}}
+ }`,
+  `<rect width="1200" height="240" fill="url(#cloth)"/><rect width="1200" height="240" fill="url(#weave)"/>
+<rect x="18" y="18" width="1164" height="204" fill="none" stroke="#cfaf76"/>
+${type("Get in touch", "signature", 115, 92, 154, "#fff8ea", { width: 462 }).svg}
+<path class="thread" d="M615 142C792 205 851 40 752 59C694 71 700 184 935 133" fill="none" stroke="#efcc8c" stroke-width="2.7" stroke-linecap="round"/>
+<g transform="rotate(7 1000 130)">
+ <path d="M903 101L1000 42L1097 101V198H903Z" fill="#b89769"/>
+ <g class="note"><rect x="917" y="74" width="165" height="100" fill="url(#paper)"/><path d="M936 100H1062M936 112H1040" stroke="#b49871" stroke-width="2"/></g>
+ <path d="M903 101l97 51 97-51v97H903" fill="#e6d2b3"/>
+ <path d="M903 198l97-61 97 61Z" fill="#f2e6d1" stroke="#bc9c6c"/>
+ <circle cx="1000" cy="149" r="29" fill="#7b382e" stroke="#c0855b" stroke-width="2"/>
+ <circle cx="1000" cy="149" r="24" fill="none" stroke="#b86e48"/>
+ ${type("M", "roman", 32, 1000, 159, "#f9d59e", { center: true }).svg}
 </g>
-<g class="bubble" style="animation-delay:1.8s">
-<path d="M37 171h666q27 0 27 27v36q0 27 -27 27H37l-14 -2 -22 4q9 -10 9 -24v-41q0 -27 27 -27" fill="#eeeae4"/>
-<text x="36" y="207">I’m looking for an internship where I can help</text>
-<text x="36" y="239">build software and test how it works.</text>
-</g>`,
-);
-
-const rows = [
-  ["web", "Programming & web"],
-  ["databases", "Databases"],
-  ["design", "Design & prototyping"],
-  ["development", "Development & version control"],
-  ["networking", "Networking & simulation"],
-];
-save(
-  "tools",
-  1040,
-  334,
-  "Tools I use for programming, databases, design, development and networking",
-  `
-<style>
-text{font:21px Consolas,monospace;fill:#38362f}
-.comment{fill:#646b60}.name{fill:#794432}.list{fill:#25584c}
-@media(prefers-reduced-motion:no-preference){
-.cursor{animation:blink 1.2s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
-.active{animation:step 10s steps(5,end) infinite}
-@keyframes step{to{transform:translateY(170px)}}
-}
-</style>
-<rect width="1040" height="334" rx="15" fill="#f5f2ec"/>
-<path d="M15 0H1025Q1040 0 1040 15V56H0V15Q0 0 15 0" fill="#283e36"/>
-<g fill="#d4ac7c"><circle cx="32" cy="28" r="7"/><circle opacity=".75" cx="56" cy="28" r="7"/><circle opacity=".45" cx="80" cy="28" r="7"/></g>
-<text x="520" y="35" text-anchor="middle" style="fill:#fff9ef;font:20px system-ui">portfolio　/　tools.js</text>
-<rect class="active" x="67" y="108" width="973" height="34" fill="#e4ded1"/>
-<path d="M66 56v278" stroke="#dbd4c5"/>
-${Array.from({ length: 7 }, (_, i) => '<text class="comment" x="26" y="' + (97 + 34 * i) + '">' + (i + 1) + "</text>").join("")}
-<text x="91" y="97">const toolkit = {</text>
-${rows
-  .map(
-    ([key, label], i) =>
-      `<text x="118" y="${131 + i * 34}" class="name">${key}: <tspan class="list">[${skills[
-        label
-      ]
-        .split(", ")
-        .map((x) => '"' + xml(x) + '"')
-        .join(", ")}]</tspan>,</text>`,
-  )
-  .join("\n")}
-<text x="91" y="301">}</text>
-<rect class="cursor" x="109" y="283" width="2" height="24" fill="#2a5548"/>`,
+${star(598, 98, 0.78, "#ffe2a0")}
+${star(875, 69, 0.66, "#f1ce93", true)}`,
 );
