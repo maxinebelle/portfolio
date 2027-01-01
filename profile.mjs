@@ -41,14 +41,15 @@ ${body}
 </details>`;
 }
 
-function links(items) {
-  return (
-    '<p align="center">' +
+function links(...groups) {
+  // Keep project links in pairs when the README narrows to a phone column.
+  const separator = groups.length > 1 ? "&nbsp;·&nbsp;" : " &thinsp;·&thinsp; ";
+  const rows = groups.map((items) =>
     items
       .map(([label, target]) => `<a href="${site(target)}">${label}</a>`)
-      .join(" &thinsp;·&thinsp; ") +
-    "</p>"
+      .join(separator),
   );
+  return '<p align="center">' + rows.join(" &emsp; ") + "</p>";
 }
 
 const shortTitles = { hotel: "Hotel&nbsp;Booking", design: "RoomAR" };
@@ -107,7 +108,7 @@ ${image("cover.webp", "#top", person.name + " · Open my portfolio", "100%", [[r
 ${image("interests.svg", "#skills", person.interests.join(" · "))}
 
 ${links([
-  ["<strong>Open portfolio ↗</strong>", "#top"],
+  ["<strong>Open portfolio</strong>", "#top"],
   ["Résumé", person.resume],
   ["Email", "mailto:" + person.email],
 ])}
@@ -115,7 +116,7 @@ ${links([
 ${movie("about", "#about", "Hello, I’m Marie Belle. I’m a fourth-year IT student in Cebu. I build and test software, from digital queues to smartwatch alerts.")}
 ${movie("work", "#work", "Selected work · Browse my interactive bookshelf")}
 
-${links(projectLinks)}
+${links(projectLinks.slice(0, 2), projectLinks.slice(2))}
 
 <p align="center">
 ${movie("roomar", "#designs", "Explore my RoomAR interface designs in Figma", "408")}
